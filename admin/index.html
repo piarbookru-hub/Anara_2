@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Админ-панель — визуальный редактор</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="config.js?v=3"></script>
+<link rel="stylesheet" href="styles.css?v=2">
+</head>
+<body>
+
+<div class="login-screen" id="loginScreen">
+    <div class="login-card">
+        <h1><span style="color: #F40009;">🔒</span> Вход в админ-панель</h1>
+        <p class="subtitle">Введите ваш пароль</p>
+        <div class="form-group">
+            <label for="tokenInput">Personal Access Token</label>
+            <input type="password" id="tokenInput" placeholder="" autocomplete="off">
+        </div>
+        <button class="btn" id="loginBtn">Войти</button>
+        <div class="error-msg" id="loginError" role="alert"></div>
+    </div>
+</div>
+
+<div class="editor-app" id="editorApp">
+    <div class="editor-toolbar">
+        <div class="toolbar-row toolbar-row-top">
+            <div class="app-title">
+                <span style="color: #F40009;">✨</span>
+                <span id="projectNameHeader" style="font-weight: 600; margin-left: 8px;">Редактор</span>
+            </div>
+            <span class="page-indicator" id="pageIndicatorBox" title="Текущая страница">📄 <span id="currentPageIndicator">index.html</span></span>
+            <span class="deploy-badge" id="deployBadge" title="Статус деплоя. Клик — перепроверить."></span>
+            <button class="toolbar-btn primary" id="saveBtn">↑ Сохранить в GitHub</button>
+            <span class="unsaved-badge" id="unsavedBadge"><span style="font-size: 8px;">●</span> есть несохранённые</span>
+        </div>
+        <div class="toolbar-row toolbar-row-bottom">
+            <div class="toolbar-actions">
+                <button class="toolbar-btn" id="homeBtn" title="Вернуться к редактированию index.html" aria-label="На главную">🏠</button>
+                <button class="toolbar-btn" id="openSiteBtn" title="Открыть текущую страницу в новой вкладке">↗ Открыть сайт</button>
+                <button class="toolbar-btn" id="checkBtn" title="Проверить токен">🛡 Проверить</button>
+                <button class="toolbar-btn" id="reloadBtn" title="Обновить превью">↻ Обновить</button>
+                <button class="toolbar-btn" id="metaBtn" title="Заголовок страницы, meta description и Open Graph">🏷 Мета</button>
+                <button class="toolbar-btn" id="attrsBtn" title="Редактировать title, aria-label, placeholder и alt">✎ Атрибуты</button>
+                <button class="toolbar-btn warning" id="cleanBtn" title="Удалить все метки data-edit, data-img и data-cms-attrs из текущей страницы">🧹 Очистить метки</button>
+                <button class="toolbar-btn" id="resetBtn" title="Подготовить текущую страницу заново">🔄 Переподготовить</button>
+                <button class="toolbar-btn" id="logoutBtn" title="Выйти" aria-label="Выйти">⎋</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="hint-banner" id="hintBanner">
+        💡 Клик по <strong>тексту/фото</strong> — редактирование. <strong>Alt+клик</strong> по ссылке — открыть страницу в админке. <strong>Ctrl+клик</strong> — новая вкладка. <strong>Esc</strong> — закрыть панель.
+    </div>
+
+    <div class="setup-screen" id="setupScreen">
+        <div class="setup-card">
+            <div class="setup-icon">✨</div>
+            <h2 id="setupTitle">Подготовка сайта</h2>
+            <p>Админка автоматически:<br>• Загрузит текущую страницу<br>• Пометит <strong>весь видимый текст</strong> (любой язык, цифры)<br>• Расставит метки на <strong>фотографии</strong> (с уникальными ID)<br>• Сохранит обратно в репозиторий</p>
+            <div class="token-check-box"><h3>🔑 Информация о токене</h3><div id="tokenInfo">Проверяю...</div></div>
+            <button class="btn" id="prepareBtn">↓ Подготовить страницу</button>
+            <div class="btn-group">
+                <button class="btn btn-secondary btn-small" id="checkBtn2">🛡 Проверить токен</button>
+                <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-small" style="text-decoration: none; text-align: center; color: #fff;">+ Новый токен</a>
+            </div>
+            <div id="errorDetails" role="alert"></div>
+            <div class="progress-log" id="progressLog" style="display: none;"></div>
+        </div>
+    </div>
+
+    <div class="iframe-wrapper" id="iframeWrapper" style="display: none;">
+        <div class="iframe-loader" id="iframeLoader">
+            <div class="spinner"></div>
+            <div class="loader-text">Загрузка страницы...</div>
+            <div class="loader-status" id="loaderStatus">Инициализация</div>
+        </div>
+        <iframe id="siteIframe" class="site-iframe" title="Превью сайта" sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>
+    </div>
+</div>
+
+<div class="edit-panel" id="editPanel" role="dialog" aria-modal="true" aria-label="Редактирование">
+    <div class="edit-panel-header">
+        <h3><span id="editTitle">Редактирование</span><span class="key-badge" id="editKey"></span></h3>
+        <button class="edit-panel-close" id="closePanelBtn" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="edit-panel-body" id="editPanelContent"></div>
+    <div class="edit-panel-actions">
+        <button class="toolbar-btn btn-secondary" id="cancelBtn">Отмена</button>
+        <button class="toolbar-btn primary" id="applyBtn">Применить</button>
+    </div>
+</div>
+
+<div class="status-bar" id="statusBar" role="status" aria-live="polite"></div>
+
+<script src="app.js?v=6"></script>
+</body>
+</html>
